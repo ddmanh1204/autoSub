@@ -1,0 +1,8 @@
+# Core dependencies (required)
+faster-whisper==1.0.2
+opencv-python==4.8.1.78
+numpy==1.24.3
+
+# Optional: GPU acceleration (uncomment to use NVIDIA GPU with CUDA)
+# Install with: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+# Or for different CUDA versions, visit: https://pytorch.org/get-started/locally/
