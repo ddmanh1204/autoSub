@@ -1,34 +1,35 @@
-# Automatic Subtitle Generator
+# AutoSub — Offline Subtitle Generator
 
-A Python script to automatically generate subtitle files (.srt) from video files (.mp4, .mkv, etc.) using OpenAI's Whisper model via the faster-whisper library. **Runs entirely offline on your local machine.**
+AutoSub is a polished Python application that generates subtitle files (`.srt`) from video files (`.mp4`, `.mkv`, etc.) using the faster-whisper library. It runs entirely offline and supports both a modern GUI and a flexible command-line interface.
 
-## Features
+## Key Features
 
-✅ **Offline Processing**: No cloud API calls required  
-✅ **Fast Transcription**: Uses faster-whisper for optimized performance  
-✅ **GPU Support**: Automatically detects and uses CUDA if available  
-✅ **Language Detection**: Auto-detect or manually specify language  
-✅ **Multiple Video Formats**: Supports .mp4, .mkv, .avi, .mov, .flv, .wmv  
-✅ **Standard SRT Format**: Generates properly formatted subtitle files  
-✅ **Command-Line Interface**: Easy to use with flexible options  
+- ✅ **Offline transcription**: No cloud APIs required
+- ✅ **Whisper-based speech recognition** via `faster-whisper`
+- ✅ **GPU-aware**: Uses CUDA automatically when available
+- ✅ **Language detection**: Auto-detect or specify language manually
+- ✅ **Multiple video formats**: `.mp4`, `.mkv`, `.avi`, `.mov`, `.flv`, `.wmv`
+- ✅ **SRT output**: Standard `.srt` subtitle formatting
+- ✅ **Dual interface**: GUI and CLI both supported
 
 ## Requirements
 
 - **Python 3.8+**
-- **FFmpeg**: Required for audio extraction from videos
-  - **Windows**: Download from https://ffmpeg.org/download.html or use: `choco install ffmpeg`
-  - **macOS**: `brew install ffmpeg`
-  - **Linux**: `sudo apt-get install ffmpeg` (Ubuntu/Debian)
+- **FFmpeg** installed and available on `PATH`
+  - Windows: install from https://ffmpeg.org/download.html or `choco install ffmpeg`
+  - macOS: `brew install ffmpeg`
+  - Linux: `sudo apt-get install ffmpeg`
 
 ## Installation
 
-### 1. Clone or download this repository
+### 1. Clone the repository
 
 ```bash
-cd /path/to/autoSub
+git clone https://github.com/mando/autosub.git
+cd autosub
 ```
 
-### 2. Create a virtual environment (recommended)
+### 2. Create a virtual environment
 
 ```bash
 # Windows
@@ -40,13 +41,13 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3. Install the package
 
 ```bash
-pip install -r requirements.txt
+pip install -e .
 ```
 
-**Optional**: If you have an NVIDIA GPU and want to use CUDA acceleration, also install:
+### Optional GPU dependencies
 
 ```bash
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
@@ -54,190 +55,110 @@ pip install torch torchvision torchaudio --index-url https://download.pytorch.or
 
 ## Usage
 
-### Basic Usage
-
-Generate subtitles with default settings (base model, Vietnamese language):
+### GUI mode (recommended)
 
 ```bash
-python generate_subtitles.py video.mp4
+python -m autosub
 ```
 
-This creates `video.srt` in the same directory as `video.mp4`.
-
-### Advanced Options
-
-#### Specify Language
+### CLI mode
 
 ```bash
-# English
-python generate_subtitles.py video.mp4 --language en
-
-# Spanish
-python generate_subtitles.py video.mp4 --language es
-
-# Auto-detect language
-python generate_subtitles.py video.mp4 --language auto
+python -m autosub cli <video_file> [options]
 ```
 
-#### Use Different Model Size
-
-Larger models are more accurate but slower:
+### Example CLI command
 
 ```bash
-# Tiny (fastest, least accurate)
-python generate_subtitles.py video.mp4 --model-size tiny
-
-# Base (default, good balance)
-python generate_subtitles.py video.mp4 --model-size base
-
-# Small
-python generate_subtitles.py video.mp4 --model-size small
-
-# Medium
-python generate_subtitles.py video.mp4 --model-size medium
-
-# Large (slowest, most accurate)
-python generate_subtitles.py video.mp4 --model-size large
+python -m autosub cli input.mp4 \
+  --language en \
+  --model-size base \
+  --device cpu \
+  --output subtitles/output.srt \
+  --beam-size 5
 ```
 
-#### Force CPU or GPU
+## CLI Options
 
-```bash
-# Force CPU usage
-python generate_subtitles.py video.mp4 --device cpu
+- `--output`, `-o` — custom output SRT path
+- `--language`, `-l` — language code or `auto`
+- `--model-size`, `-m` — `tiny`, `base`, `small`, `medium`, `large`
+- `--device`, `-d` — `cpu` or `cuda`
+- `--beam-size`, `-b` — beam size for decoding
+- `--compute-type` — `auto`, `float32`, `float16`, `int8`
 
-# Use GPU (auto-detected by default if available)
-python generate_subtitles.py video.mp4 --device cuda
+## Python API
+
+```python
+from autosub.core import transcribe_video
+
+output_path = transcribe_video(
+    video_path="input.mp4",
+    output_srt_path="output.srt",
+    model_size="base",
+    language="en",
+    device="cpu",
+    beam_size=5,
+    verbose=True,
+)
+print(f"Subtitles saved to: {output_path}")
 ```
 
-#### Custom Output Path
+## Recommended workflow
 
-```bash
-python generate_subtitles.py video.mp4 --output ./subtitles/video.srt
-```
-
-#### Adjust Beam Size
-
-Higher beam size = more accurate but slower:
-
-```bash
-python generate_subtitles.py video.mp4 --beam-size 10
-```
-
-#### Complete Example
-
-```bash
-python generate_subtitles.py input.mp4 \
-    --language en \
-    --model-size small \
-    --device cuda \
-    --output output.srt \
-    --beam-size 7
-```
-
-### Help
-
-```bash
-python generate_subtitles.py --help
-```
-
-## Model Sizes
-
-| Model | Parameters | English-only model | Multilingual model | Required RAM |
-|-------|------------|--------------------|--------------------|--------------|
-| tiny  | 39 M       | 139 MB             | 274 MB             | ~1 GB        |
-| base  | 74 M       | 289 MB             | 498 MB             | ~1 GB        |
-| small | 244 M      | 969 MB             | 1.5 GB             | ~2 GB        |
-| medium| 769 M      | 3.1 GB             | 3.9 GB             | ~5 GB        |
-| large | 1.5 B      | 2.9 GB             | 2.9 GB             | ~10 GB       |
-
-## Supported Languages
-
-The script supports all languages supported by Whisper. Common language codes:
-
-- `en` - English
-- `es` - Spanish
-- `fr` - French
-- `de` - German
-- `it` - Italian
-- `pt` - Portuguese
-- `vi` - Vietnamese (default)
-- `ja` - Japanese
-- `zh` - Chinese
-- `ko` - Korean
-
-For a complete list, see: https://github.com/openai/whisper/blob/main/whisper/tokenizer.py
-
-## Performance Tips
-
-### Faster Processing
-
-1. **Use a smaller model**: `--model-size tiny` or `--model-size base`
-2. **Use GPU**: Install CUDA support and use `--device cuda`
-3. **Lower beam size**: `--beam-size 1` (less accurate but faster)
-
-### Better Accuracy
-
-1. **Use a larger model**: `--model-size large`
-2. **Increase beam size**: `--beam-size 10`
-3. **Specify correct language** (auto-detection is good but manual is more reliable)
-
-## Example Outputs
-
-### Input
-- Video file: `interview.mp4`
-- Duration: 5 minutes
-
-### Output (interview.srt)
-```
-1
-00:00:00,500 --> 00:00:02,000
-Welcome to our podcast.
-
-2
-00:00:02,500 --> 00:00:05,000
-Today we're discussing AI technology.
-
-3
-00:00:05,500 --> 00:00:08,000
-Let's start with the basics.
-
-...
-```
+1. Use GUI for single videos: `python -m autosub`
+2. Use CLI for batch processing: `python -m autosub cli <video>`
+3. Use `--language auto` for detection or specify your target language
+4. Use `--model-size small` or `base` for a good speed/accuracy tradeoff
 
 ## Troubleshooting
 
-### "FFmpeg not found"
-Make sure FFmpeg is installed and added to your PATH. Verify with:
+### FFmpeg not found
+
+Verify FFmpeg is installed and accessible:
+
 ```bash
 ffmpeg -version
 ```
 
-### "CUDA not available"
-If you want GPU support, ensure you have:
-- NVIDIA GPU
-- NVIDIA drivers installed
-- CUDA 11.8+ installed
-- PyTorch with CUDA support installed
+### CUDA not available
 
-### "No speech detected"
-- Check audio quality of the video
-- Verify the correct language is specified
-- Try a larger model: `--model-size medium`
+If you want GPU acceleration, install CUDA-enabled PyTorch and run with `--device cuda`.
+
+### No speech detected
+
+- Check your video audio quality
+- Try a larger model like `medium` or `large`
+- Specify the language explicitly instead of `auto`
 
 ### Slow performance
-- Try a smaller model: `--model-size tiny`
-- Use GPU if available: `--device cuda`
-- Reduce beam size: `--beam-size 1`
 
-## System Requirements
+- Use `--model-size tiny` or `base`
+- Use `--device cuda` if available
+- Reduce `--beam-size` to `1` or `3`
 
-### Minimum
-- 2GB RAM
-- CPU: Modern processor
-- Storage: ~2-3GB for model files (cached after first run)
+## Project structure
 
-### Recommended for GPU
+```
+src/autosub/
+├── core/       # Transcription engine
+├── gui/        # GUI application
+├── cli/        # Command-line interface
+└── __init__.py # Package entry points
+```
+
+## Additional documentation
+
+- `docs/README.md` — detailed user guide
+- `docs/INSTALLATION.md` — installation instructions
+- `docs/ARCHITECTURE.md` — architecture overview
+- `docs/API.md` — API reference
+- `docs/CLI.md` — CLI reference
+
+## License
+
+MIT License
+
 - 4GB+ VRAM for NVIDIA GPU
 - CUDA Compute Capability 3.0+
 
