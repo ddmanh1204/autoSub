@@ -24,7 +24,7 @@ class ProcessingDialog(ctk.CTkToplevel):
     Runs transcription in a separate thread to prevent GUI freezing.
     """
     
-    def __init__(self, parent, video_path: str, output_path: str, on_complete: Callable):
+    def __init__(self, parent, video_path: str, output_path: str, on_complete: Callable, max_words_per_line: int = 0):
         super().__init__(parent)
         self.title("Processing")
         self.geometry("400x200")
@@ -35,6 +35,7 @@ class ProcessingDialog(ctk.CTkToplevel):
         self.video_path = video_path
         self.output_path = output_path
         self.on_complete = on_complete
+        self.max_words_per_line = max_words_per_line
         self.is_cancelled = False
         self.transcription_thread = None
         
@@ -91,6 +92,7 @@ class ProcessingDialog(ctk.CTkToplevel):
                 model_size="base",
                 language=None,  # Auto-detect language
                 device=None,    # Auto-detect device (GPU if available)
+                max_words_per_line=self.max_words_per_line,
                 verbose=False
             )
             

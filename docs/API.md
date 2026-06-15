@@ -30,6 +30,7 @@ transcribe_video(
 | `device` | Optional[str] | None | Device to use: "cpu", "cuda", or None for auto-detect |
 | `compute_type` | str | "auto" | Compute type: auto, float32, float16, int8 |
 | `beam_size` | int | 5 | Beam size for decoding (higher = more accurate but slower) |
+| `max_words_per_line` | int | 0 | Maximum words per subtitle line (0 = no limit) |
 | `verbose` | bool | True | Print progress information |
 
 #### Returns
@@ -57,6 +58,7 @@ output_path = transcribe_video(
     language="en",
     device="cuda",
     beam_size=10,
+    max_words_per_line=10,
     verbose=True
 )
 
@@ -88,6 +90,35 @@ from autosub.core import format_timestamp
 
 timestamp = format_timestamp(125.456)
 print(timestamp)  # Output: 00:02:05,456
+```
+
+### split_text_by_words()
+
+Split text into lines with a maximum number of words per line.
+
+```python
+split_text_by_words(text: str, max_words: int = 5) -> List[str]
+```
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `text` | str | Text to split |
+| `max_words` | int | Maximum words per line (0 = no limit) |
+
+#### Returns
+
+- **List[str]**: List of text lines with word limit applied
+
+#### Example
+
+```python
+from autosub.core import split_text_by_words
+
+text = "This is a long sentence with many words that needs to be split"
+lines = split_text_by_words(text, max_words=5)
+# Output: ["This is a long sentence", "with many words that", "needs to be split"]
 ```
 
 ### detect_device()

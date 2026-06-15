@@ -48,6 +48,39 @@ def format_timestamp(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d},{millis:03d}"
 
 
+def split_text_by_words(text: str, max_words: int = 5) -> List[str]:
+    """
+    Split text into lines with a maximum number of words per line.
+    
+    Args:
+        text: Text to split
+        max_words: Maximum number of words per line (0 = no limit)
+        
+    Returns:
+        List of text lines with word limit applied
+    """
+    if max_words <= 0:
+        return [text]
+    
+    words = text.split()
+    if len(words) <= max_words:
+        return [text]
+    
+    lines = []
+    current_line = []
+    
+    for word in words:
+        current_line.append(word)
+        if len(current_line) >= max_words:
+            lines.append(" ".join(current_line))
+            current_line = []
+    
+    if current_line:
+        lines.append(" ".join(current_line))
+    
+    return lines
+
+
 def detect_device() -> str:
     """
     Detect available device (cuda or cpu).
@@ -118,6 +151,7 @@ def transcribe_video(
     device: Optional[str] = None,
     compute_type: str = "auto",
     beam_size: int = 5,
+    max_words_per_line: int = 0,
     verbose: bool = True
 ) -> str:
     """
@@ -131,6 +165,7 @@ def transcribe_video(
         device: Device to run model on ("cpu" or "cuda", auto-detected if None)
         compute_type: Compute type ("auto", "float32", "float16", "int8")
         beam_size: Beam size for decoding (higher = more accurate but slower)
+        max_words_per_line: Maximum words per subtitle line (0 = no limit)
         verbose: Print progress information
         
     Returns:
@@ -165,6 +200,7 @@ def transcribe_video(
         print(f"Language:        {language or 'auto-detect'}")
         print(f"Device:          {device}")
         print(f"Compute type:    {compute_type}")
+        print(f"Max words/line:  {max_words_per_line if max_words_per_line > 0 else 'unlimited'}")
         print(f"{'='*60}\n")
     
     # Check if audio stream is present
@@ -218,9 +254,12 @@ def transcribe_video(
         end_time = format_timestamp(segment.end)
         text = segment.text.strip()
         
+        # Split text by word limit if specified
+        text_lines = split_text_by_words(text, max_words_per_line)
+        
         srt_lines.append(f"{index}")
         srt_lines.append(f"{start_time} --> {end_time}")
-        srt_lines.append(text)
+        srt_lines.append("\n".join(text_lines))
         srt_lines.append("")
     
     # Write SRT file

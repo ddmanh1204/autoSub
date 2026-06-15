@@ -123,6 +123,22 @@ python -m autosub cli video.mp4 --compute-type int8
 | int8 | Low | Faster | Acceptable |
 | auto | Auto | Auto | Balanced |
 
+#### `--max-words-per-line`
+Limit the number of words per subtitle line for better readability.
+
+```bash
+python -m autosub cli video.mp4 --max-words-per-line 10
+python -m autosub cli video.mp4 --max-words-per-line 0  # No limit (default)
+```
+
+**Default**: 0 (no limit)  
+**Recommended**: 8-12 words per line for optimal readability
+
+This is useful for:
+- Mobile subtitles (smaller screens)
+- Accessibility (easier to read)
+- Professional captioning standards
+
 ## Examples
 
 ### Basic Transcription
@@ -173,6 +189,22 @@ python -m autosub cli unknown_language.mp4 --language auto
 
 # Override language detection
 python -m autosub cli spanish_video.mp4 --language es --model-size small
+```
+
+### Readability and Formatting
+```bash
+# Limit words per line for mobile subtitles
+python -m autosub cli video.mp4 --max-words-per-line 10
+
+# Professional captioning with readable format
+python -m autosub cli video.mp4 --language en --max-words-per-line 8 --model-size base
+
+# Combine with other options
+python -m autosub cli video.mp4 \
+  --language en \
+  --model-size small \
+  --max-words-per-line 12 \
+  --output subtitles/en_readable.srt
 ```
 
 ## Exit Codes

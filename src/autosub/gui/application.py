@@ -26,7 +26,7 @@ class MainWindow(ctk.CTk):
         super().__init__()
         
         self.title("ManDo Lazy App 1")
-        self.geometry("900x450")
+        self.geometry("900x500")
         self.resizable(False, False)
         
         # Set background color
@@ -36,6 +36,7 @@ class MainWindow(ctk.CTk):
         self.video_path = tk.StringVar()
         self.output_folder = tk.StringVar()
         self.output_filename = tk.StringVar()
+        self.max_words_per_line = tk.StringVar(value="0")
         
         # Setup UI
         self.setup_ui()
@@ -76,8 +77,15 @@ class MainWindow(ctk.CTk):
             variable=self.output_filename
         )
         
+        # Max words per line section
+        self.create_text_input(
+            top_frame,
+            label="Max words/line:",
+            variable=self.max_words_per_line
+        )
+        
         # Spacer
-        spacer = ctk.CTkFrame(container, fg_color="transparent", height=80)
+        spacer = ctk.CTkFrame(container, fg_color="transparent", height=50)
         spacer.pack(fill="both", expand=True)
         
         # Bottom section - brand and buttons
@@ -287,12 +295,19 @@ class MainWindow(ctk.CTk):
             Path(self.output_folder.get()) / f"{self.output_filename.get()}.srt"
         )
         
+        # Get max words per line value
+        try:
+            max_words = int(self.max_words_per_line.get()) or 0
+        except ValueError:
+            max_words = 0
+        
         # Show processing dialog and start transcription
         processing_dialog = ProcessingDialog(
             self,
             self.video_path.get(),
             output_path,
-            self.on_transcription_complete
+            self.on_transcription_complete,
+            max_words_per_line=max_words
         )
     
     def on_transcription_complete(self, success: bool, error_message: Optional[str]):

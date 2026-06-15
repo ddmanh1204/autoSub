@@ -70,6 +70,12 @@ Examples:
         choices=["auto", "float32", "float16", "int8"],
         help="Compute type (default: auto)"
     )
+    parser.add_argument(
+        "--max-words-per-line",
+        type=int,
+        default=0,
+        help="Maximum words per subtitle line (0 = no limit, default: 0)"
+    )
     
     args = parser.parse_args()
     
@@ -85,6 +91,7 @@ Examples:
             device=args.device,
             compute_type=args.compute_type,
             beam_size=args.beam_size,
+            max_words_per_line=args.max_words_per_line,
             verbose=True
         )
         
