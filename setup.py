@@ -35,7 +35,6 @@ setup(
     install_requires=[
         "faster-whisper>=1.0.2",
         "opencv-python>=4.8.0",
-        "numpy>=2.0.0",
         "customtkinter>=5.0.0",
     ],
     extras_require={
@@ -59,7 +58,7 @@ setup(
     },
     classifiers=[
         "Development Status :: 4 - Beta",
-        "Environment :: X11 Applications :: Qt",
+        "Environment :: X11 Applications",
         "Intended Audience :: End Users/Desktop",
         "License :: OSI Approved :: MIT License",
         "Natural Language :: English",

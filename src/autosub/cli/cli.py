@@ -74,7 +74,7 @@ Examples:
         "--max-words-per-line",
         type=int,
         default=0,
-        help="Maximum words per subtitle line (0 = no limit, default: 0)"
+        help="Maximum words per subtitle entry (0 = no limit, default: 0)"
     )
     
     args = parser.parse_args()
@@ -102,6 +102,9 @@ Examples:
         print(f"Error: {e}", file=sys.stderr)
         return 1
     except ValueError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        return 1
+    except ImportError as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

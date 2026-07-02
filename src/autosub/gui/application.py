@@ -77,10 +77,10 @@ class MainWindow(ctk.CTk):
             variable=self.output_filename
         )
         
-        # Max words per line section
+        # Max words per subtitle section
         self.create_text_input(
             top_frame,
-            label="Max words/line:",
+            label="Max words/sub:",
             variable=self.max_words_per_line
         )
         
@@ -295,7 +295,7 @@ class MainWindow(ctk.CTk):
             Path(self.output_folder.get()) / f"{self.output_filename.get()}.srt"
         )
         
-        # Get max words per line value
+        # Get max words per subtitle value
         try:
             max_words = int(self.max_words_per_line.get()) or 0
         except ValueError:

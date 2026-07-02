@@ -64,9 +64,11 @@ Simply run:
 python -m autosub
 ```
 
-Or use the launcher script:
-- **Windows**: `run_gui.bat`
-- **macOS/Linux**: `./run_gui.sh`
+Or use the packaged launcher after installation:
+
+```bash
+autosub-gui
+```
 
 The GUI will open with a user-friendly interface to:
 1. Select your video file
@@ -89,9 +91,11 @@ python -m autosub cli video.mp4 --device cpu
 python -m autosub cli video.mp4 --output subtitles.srt
 ```
 
-Or use the launcher script:
-- **Windows**: `run_subtitles.bat video.mp4 [options]`
-- **macOS/Linux**: `./run_subtitles.sh video.mp4 [options]`
+Or use the packaged launcher after installation:
+
+```bash
+autosub-cli video.mp4 [options]
+```
 
 ## Usage Examples
 
@@ -145,6 +149,7 @@ output_path = transcribe_video(
 | `--device` | `-d` | Device: 'cpu' or 'cuda' | Auto-detected |
 | `--beam-size` | `-b` | Beam size (higher = more accurate but slower) | 5 |
 | `--compute-type` | - | Compute type: auto, float32, float16, int8 | 'auto' |
+| `--max-words-per-line` | - | Maximum words per subtitle entry, 0 means unlimited | 0 |
 
 ### Model Sizes
 

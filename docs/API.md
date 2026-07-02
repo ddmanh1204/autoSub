@@ -15,6 +15,7 @@ transcribe_video(
     device: Optional[str] = None,
     compute_type: str = "auto",
     beam_size: int = 5,
+    max_words_per_line: int = 0,
     verbose: bool = True
 ) -> str
 ```
@@ -30,7 +31,7 @@ transcribe_video(
 | `device` | Optional[str] | None | Device to use: "cpu", "cuda", or None for auto-detect |
 | `compute_type` | str | "auto" | Compute type: auto, float32, float16, int8 |
 | `beam_size` | int | 5 | Beam size for decoding (higher = more accurate but slower) |
-| `max_words_per_line` | int | 0 | Maximum words per subtitle line (0 = no limit) |
+| `max_words_per_line` | int | 0 | Maximum words per subtitle entry (0 = no limit) |
 | `verbose` | bool | True | Print progress information |
 
 #### Returns

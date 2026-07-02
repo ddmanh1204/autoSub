@@ -124,7 +124,7 @@ python -m autosub cli video.mp4 --compute-type int8
 | auto | Auto | Auto | Balanced |
 
 #### `--max-words-per-line`
-Limit the number of words per subtitle line for better readability.
+Limit the number of words per subtitle entry for better readability.
 
 ```bash
 python -m autosub cli video.mp4 --max-words-per-line 10
@@ -132,7 +132,7 @@ python -m autosub cli video.mp4 --max-words-per-line 0  # No limit (default)
 ```
 
 **Default**: 0 (no limit)  
-**Recommended**: 8-12 words per line for optimal readability
+**Recommended**: 8-12 words per subtitle for optimal readability
 
 This is useful for:
 - Mobile subtitles (smaller screens)
@@ -193,7 +193,7 @@ python -m autosub cli spanish_video.mp4 --language es --model-size small
 
 ### Readability and Formatting
 ```bash
-# Limit words per line for mobile subtitles
+# Limit words per subtitle for mobile subtitles
 python -m autosub cli video.mp4 --max-words-per-line 10
 
 # Professional captioning with readable format
