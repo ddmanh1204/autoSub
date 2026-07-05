@@ -2,6 +2,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 
 datas = collect_data_files("customtkinter")
+datas += collect_data_files("faster_whisper")
 hiddenimports = collect_submodules("faster_whisper")
 
 

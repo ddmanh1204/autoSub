@@ -5,6 +5,7 @@ Allows running the package with: python -m autosub [gui|cli] [args]
 """
 
 import sys
+import multiprocessing
 from pathlib import Path
 
 # Add src directory to path for imports
@@ -27,4 +28,5 @@ def main():
 
 
 if __name__ == "__main__":
+    multiprocessing.freeze_support()
     main()

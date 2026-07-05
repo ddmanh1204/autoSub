@@ -92,7 +92,7 @@ Additional docs live in `docs/`.
 
 ## Build For Windows
 
-To create a Windows app folder:
+To create a one-file Windows app:
 
 ```powershell
 .\scripts\build_windows.ps1
@@ -101,6 +101,12 @@ To create a Windows app folder:
 The output is `dist\AutoSub.exe`. Copy that file to the other Windows device.
 See `docs/WINDOWS_BUILD.md` for details.
 
+If PowerShell blocks the script because it is not signed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build_windows.ps1
+```
+
 ## Build For macOS
 
 Build the macOS version on a Mac. PyInstaller builds are OS-specific, so the
@@ -108,22 +114,20 @@ Windows `.exe` cannot run on macOS.
 
 ```bash
 cd autoSub
-python3 -m venv venv
-source venv/bin/activate
-pip install -e ".[build]"
-pyinstaller --clean --noconfirm autosub.spec
+chmod +x scripts/build_app.sh
+./scripts/build_app.sh
 ```
 
 The output is:
 
 ```text
-dist/AutoSub/AutoSub
+dist/AutoSub
 ```
 
 Run it with:
 
 ```bash
-./dist/AutoSub/AutoSub
+./dist/AutoSub
 ```
 
 Install FFmpeg on the Mac before transcribing videos:

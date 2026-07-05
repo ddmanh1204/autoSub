@@ -8,6 +8,7 @@ import os
 import sys
 import threading
 import subprocess
+import traceback
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -91,6 +92,16 @@ class ProcessingDialog(ctk.CTkToplevel):
             daemon=True
         )
         self.transcription_thread.start()
+
+    def write_error_log(self, error: Exception) -> str:
+        """Write a traceback next to the requested output file."""
+        output_file = Path(self.output_path)
+        log_path = output_file.with_suffix(".autosub-error.log")
+        log_path.write_text(
+            "".join(traceback.format_exception(type(error), error, error.__traceback__)),
+            encoding="utf-8"
+        )
+        return str(log_path)
     
     def run_transcription(self):
         """Run the transcription process in a separate thread."""
@@ -106,13 +117,22 @@ class ProcessingDialog(ctk.CTkToplevel):
             )
             
             if not self.is_cancelled:
-                self.after(100, lambda: self.on_complete(True, None))
-                self.after(150, self.destroy)
+                self.after(0, lambda: self.finish(True, None))
         
         except Exception as e:
             if not self.is_cancelled:
-                self.after(100, lambda: self.on_complete(False, str(e)))
-                self.after(150, self.destroy)
+                try:
+                    log_path = self.write_error_log(e)
+                    error_message = f"{e}\n\nLog file: {log_path}"
+                except Exception:
+                    error_message = str(e)
+                self.after(0, lambda: self.finish(False, error_message))
+
+    def finish(self, success: bool, error_message: Optional[str]):
+        """Stop the dialog and notify the parent on the Tk thread."""
+        self.progress_bar.stop()
+        self.destroy()
+        self.on_complete(success, error_message)
     
     def cancel_processing(self):
         """Cancel the processing."""
