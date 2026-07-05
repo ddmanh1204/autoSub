@@ -1,7 +1,7 @@
 # Windows Build
 
 Use this when you want to copy AutoSub to another Windows computer as an app
-folder.
+single executable.
 
 ## Build
 
@@ -14,11 +14,14 @@ From the repo root:
 The build output is:
 
 ```text
-dist\AutoSub\AutoSub.exe
+dist\AutoSub.exe
 ```
 
-Copy the whole `dist\AutoSub` folder to the other Windows device. Do not copy
-only the `.exe`, because PyInstaller places required libraries next to it.
+Copy `dist\AutoSub.exe` to the other Windows device.
+
+This is a PyInstaller one-file build. It may start a little slower than the
+folder build because it extracts bundled files to a temporary directory when it
+launches.
 
 ## Requirements On The Other Device
 

@@ -98,8 +98,8 @@ To create a Windows app folder:
 .\scripts\build_windows.ps1
 ```
 
-The output is `dist\AutoSub\AutoSub.exe`. Copy the whole `dist\AutoSub` folder
-to the other Windows device. See `docs/WINDOWS_BUILD.md` for details.
+The output is `dist\AutoSub.exe`. Copy that file to the other Windows device.
+See `docs/WINDOWS_BUILD.md` for details.
 
 ## Build For macOS
 
