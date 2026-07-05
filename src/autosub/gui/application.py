@@ -38,7 +38,7 @@ class MainWindow(ctk.CTk):
     def __init__(self):
         super().__init__()
         
-        self.title("ManDo Lazy App 1")
+        self.title("AutoSub - Subtitle Generator")
         self.geometry("900x500")
         self.resizable(False, False)
         
@@ -121,7 +121,7 @@ class MainWindow(ctk.CTk):
         # Brand label
         brand_label = ctk.CTkLabel(
             left_frame,
-            text="ManDo Lazy App 1",
+            text="ManDo's Lazy App 1",
             font=("Arial", 16, "bold"),
             text_color="#CCCCCC"
         )

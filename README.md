@@ -90,6 +90,48 @@ src/autosub/
 
 Additional docs live in `docs/`.
 
+## Build For Windows
+
+To create a Windows app folder:
+
+```powershell
+.\scripts\build_windows.ps1
+```
+
+The output is `dist\AutoSub\AutoSub.exe`. Copy the whole `dist\AutoSub` folder
+to the other Windows device. See `docs/WINDOWS_BUILD.md` for details.
+
+## Build For macOS
+
+Build the macOS version on a Mac. PyInstaller builds are OS-specific, so the
+Windows `.exe` cannot run on macOS.
+
+```bash
+cd autoSub
+python3 -m venv venv
+source venv/bin/activate
+pip install -e ".[build]"
+pyinstaller --clean --noconfirm autosub.spec
+```
+
+The output is:
+
+```text
+dist/AutoSub/AutoSub
+```
+
+Run it with:
+
+```bash
+./dist/AutoSub/AutoSub
+```
+
+Install FFmpeg on the Mac before transcribing videos:
+
+```bash
+brew install ffmpeg
+```
+
 ## Development
 
 ```bash

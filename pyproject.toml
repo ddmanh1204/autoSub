@@ -50,6 +50,10 @@ dev = [
 gpu = [
     "torch>=2.0",
 ]
+build = [
+    "build>=1.0",
+    "pyinstaller>=6.0",
+]
 
 [project.scripts]
 autosub-gui = "autosub.gui:run"
