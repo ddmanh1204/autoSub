@@ -6,6 +6,8 @@ import pytest
 from pathlib import Path
 from autosub.core.transcriber import (
     format_timestamp,
+    split_text_by_words,
+    split_segment_by_words,
     detect_device,
     DEFAULT_MODEL_SIZE,
     DEFAULT_LANGUAGE,
@@ -40,6 +42,38 @@ class TestFormatTimestamp:
         """Test large timestamp values."""
         result = format_timestamp(36000.999)  # 10 hours
         assert result == "10:00:00,999"
+
+
+class TestSplitTextByWords:
+    """Test subtitle text line splitting."""
+
+    def test_no_limit_returns_original_text(self):
+        result = split_text_by_words("one two three", max_words=0)
+        assert result == ["one two three"]
+
+    def test_short_text_returns_single_line(self):
+        result = split_text_by_words("one two three", max_words=5)
+        assert result == ["one two three"]
+
+    def test_long_text_is_split_by_word_count(self):
+        result = split_text_by_words("one two three four five", max_words=2)
+        assert result == ["one two", "three four", "five"]
+
+
+class TestSplitSegmentByWords:
+    """Test splitting one transcription segment into multiple SRT entries."""
+
+    def test_no_limit_keeps_original_segment(self):
+        result = split_segment_by_words(0.0, 3.0, "one two three", max_words=0)
+        assert result == [(0.0, 3.0, "one two three")]
+
+    def test_split_segment_distributes_time_across_chunks(self):
+        result = split_segment_by_words(0.0, 6.0, "one two three four five", max_words=2)
+        assert result == [
+            (0.0, 2.0, "one two"),
+            (2.0, 4.0, "three four"),
+            (4.0, 6.0, "five"),
+        ]
 
 
 class TestDetectDevice:

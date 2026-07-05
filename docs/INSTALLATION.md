@@ -151,7 +151,7 @@ ffmpeg -version
 1. **Read the main README**: See [README.md](README.md) for features and usage
 2. **Try the CLI**: `python -m autosub cli --help`
 3. **Use the GUI**: `python -m autosub`
-4. **Check examples**: See example files in `src/autosub/`
+4. **Read the API reference**: See [API.md](API.md)
 
 ## Getting Help
 

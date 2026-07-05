@@ -4,30 +4,38 @@ Core transcription module for automatic subtitle generation.
 Uses faster-whisper for offline speech-to-text processing.
 """
 
-import sys
 from pathlib import Path
-from typing import Optional, List, Tuple
+from typing import List, Optional, Tuple
 
 try:
     import cv2
-    import numpy as np
 except ImportError:
-    print("Error: Required packages not installed.")
-    print("Please run: pip install faster-whisper opencv-python numpy")
-    sys.exit(1)
+    cv2 = None
 
 try:
     from faster_whisper import WhisperModel
 except ImportError:
-    print("Error: faster-whisper not installed.")
-    print("Please run: pip install faster-whisper")
-    sys.exit(1)
+    WhisperModel = None
 
 
 # Configuration
 DEFAULT_MODEL_SIZE = "base"
 DEFAULT_LANGUAGE = "vi"  # Vietnamese
 SUPPORTED_VIDEO_FORMATS = {".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv"}
+
+
+def require_cv2():
+    """Return cv2 or raise a clear dependency error."""
+    if cv2 is None:
+        raise ImportError("opencv-python is required. Install dependencies with: pip install -e .")
+    return cv2
+
+
+def require_whisper_model():
+    """Return faster-whisper's WhisperModel or raise a clear dependency error."""
+    if WhisperModel is None:
+        raise ImportError("faster-whisper is required. Install dependencies with: pip install -e .")
+    return WhisperModel
 
 
 def format_timestamp(seconds: float) -> str:
@@ -46,6 +54,71 @@ def format_timestamp(seconds: float) -> str:
     millis = int((seconds % 1) * 1000)
     
     return f"{hours:02d}:{minutes:02d}:{secs:02d},{millis:03d}"
+
+
+def split_text_by_words(text: str, max_words: int = 5) -> List[str]:
+    """
+    Split text into lines with a maximum number of words per line.
+    
+    Args:
+        text: Text to split
+        max_words: Maximum number of words per line (0 = no limit)
+        
+    Returns:
+        List of text lines with word limit applied
+    """
+    if max_words <= 0:
+        return [text]
+    
+    words = text.split()
+    if len(words) <= max_words:
+        return [text]
+    
+    lines = []
+    current_line = []
+    
+    for word in words:
+        current_line.append(word)
+        if len(current_line) >= max_words:
+            lines.append(" ".join(current_line))
+            current_line = []
+    
+    if current_line:
+        lines.append(" ".join(current_line))
+    
+    return lines
+
+
+def split_segment_by_words(
+    start: float,
+    end: float,
+    text: str,
+    max_words: int = 0,
+) -> List[Tuple[float, float, str]]:
+    """
+    Split one transcribed segment into multiple subtitle entries.
+
+    The segment duration is distributed evenly across the generated word chunks.
+    """
+    chunks = split_text_by_words(text.strip(), max_words)
+    if not chunks:
+        return []
+
+    if max_words <= 0 or len(chunks) == 1:
+        return [(start, end, chunks[0])]
+
+    duration = max(end - start, 0)
+    chunk_duration = duration / len(chunks) if duration else 0
+    timed_chunks = []
+
+    for chunk_index, chunk in enumerate(chunks):
+        chunk_start = start + (chunk_duration * chunk_index)
+        chunk_end = end if chunk_index == len(chunks) - 1 else start + (
+            chunk_duration * (chunk_index + 1)
+        )
+        timed_chunks.append((chunk_start, chunk_end, chunk))
+
+    return timed_chunks
 
 
 def detect_device() -> str:
@@ -103,7 +176,8 @@ def extract_audio_frame(video_path: str, frame_idx: int = 0) -> bool:
     Returns:
         True if audio is present, False otherwise
     """
-    cap = cv2.VideoCapture(video_path)
+    cv2_module = require_cv2()
+    cap = cv2_module.VideoCapture(video_path)
     if not cap.isOpened():
         return False
     cap.release()
@@ -118,6 +192,7 @@ def transcribe_video(
     device: Optional[str] = None,
     compute_type: str = "auto",
     beam_size: int = 5,
+    max_words_per_line: int = 0,
     verbose: bool = True
 ) -> str:
     """
@@ -131,6 +206,7 @@ def transcribe_video(
         device: Device to run model on ("cpu" or "cuda", auto-detected if None)
         compute_type: Compute type ("auto", "float32", "float16", "int8")
         beam_size: Beam size for decoding (higher = more accurate but slower)
+        max_words_per_line: Maximum words per subtitle entry (0 = no limit)
         verbose: Print progress information
         
     Returns:
@@ -165,6 +241,7 @@ def transcribe_video(
         print(f"Language:        {language or 'auto-detect'}")
         print(f"Device:          {device}")
         print(f"Compute type:    {compute_type}")
+        print(f"Max words/sub:   {max_words_per_line if max_words_per_line > 0 else 'unlimited'}")
         print(f"{'='*60}\n")
     
     # Check if audio stream is present
@@ -177,7 +254,8 @@ def transcribe_video(
     if verbose:
         print(f"Loading faster-whisper model ({model_size})...")
     
-    model = WhisperModel(
+    whisper_model = require_whisper_model()
+    model = whisper_model(
         model_size,
         device=device,
         compute_type=compute_type
@@ -213,15 +291,25 @@ def transcribe_video(
     if not segment_list:
         raise ValueError("No speech detected in the video. Check audio quality and language setting.")
     
-    for index, segment in enumerate(segment_list, start=1):
-        start_time = format_timestamp(segment.start)
-        end_time = format_timestamp(segment.end)
+    subtitle_index = 1
+    for segment in segment_list:
         text = segment.text.strip()
-        
-        srt_lines.append(f"{index}")
-        srt_lines.append(f"{start_time} --> {end_time}")
-        srt_lines.append(text)
-        srt_lines.append("")
+        chunks = split_segment_by_words(
+            segment.start,
+            segment.end,
+            text,
+            max_words_per_line,
+        )
+
+        for chunk_start, chunk_end, chunk_text in chunks:
+            start_time = format_timestamp(chunk_start)
+            end_time = format_timestamp(chunk_end)
+
+            srt_lines.append(f"{subtitle_index}")
+            srt_lines.append(f"{start_time} --> {end_time}")
+            srt_lines.append(chunk_text)
+            srt_lines.append("")
+            subtitle_index += 1
     
     # Write SRT file
     try:
@@ -233,7 +321,7 @@ def transcribe_video(
             print(f"✓ Subtitle file generated successfully!")
             print(f"{'='*60}")
             print(f"Output file:     {output_srt_path}")
-            print(f"Total segments:  {len(segment_list)}")
+            print(f"Total subtitles: {subtitle_index - 1}")
             print(f"Duration:        {format_timestamp(segment_list[-1].end) if segment_list else '00:00:00,000'}")
             print(f"{'='*60}\n")
         

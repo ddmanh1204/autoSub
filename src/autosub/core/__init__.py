@@ -4,6 +4,8 @@ Core transcription module initialization.
 
 from .transcriber import (
     format_timestamp,
+    split_text_by_words,
+    split_segment_by_words,
     detect_device,
     validate_video_file,
     extract_audio_frame,
@@ -15,6 +17,8 @@ from .transcriber import (
 
 __all__ = [
     "format_timestamp",
+    "split_text_by_words",
+    "split_segment_by_words",
     "detect_device",
     "validate_video_file",
     "extract_audio_frame",

@@ -44,9 +44,7 @@ autosub/
 │
 ├── tests/                        # Unit tests (pytest)
 │   ├── __init__.py
-│   ├── test_transcriber.py
-│   ├── test_gui.py
-│   └── test_cli.py
+│   └── test_transcriber.py
 │
 ├── docs/                         # Documentation
 │   ├── README.md                 # Main documentation
@@ -64,7 +62,7 @@ autosub/
 ├── MANIFEST.in                  # Package data specification
 ├── .gitignore                   # Git ignore rules
 ├── requirements.txt             # Dependencies list
-└── requirements-gpu.txt         # Optional GPU dependencies
+└── requirements-gpu-optional.txt # Optional GPU dependencies
 ```
 
 ## Module Architecture
@@ -84,7 +82,6 @@ autosub/
 **Dependencies**:
 - faster-whisper (offline speech-to-text)
 - opencv-python (video processing)
-- numpy (numerical operations)
 
 **No dependencies on**: GUI, CLI
 
@@ -205,7 +202,6 @@ Exit with status code
 ```
 faster-whisper>=1.0.2    # Speech-to-text
 opencv-python>=4.8.0    # Video processing
-numpy>=2.0.0            # Numerical operations
 customtkinter>=5.0.0    # GUI (only for GUI mode)
 ```
 
@@ -245,8 +241,8 @@ from autosub.core import transcribe_video
 ## Testing Strategy
 
 - **Unit tests**: Core module functionality
-- **Integration tests**: GUI components
-- **CLI tests**: Command-line parsing and execution
+- **Integration tests**: GUI components (planned)
+- **CLI tests**: Command-line parsing and execution (planned)
 
 ## Version Management
 
