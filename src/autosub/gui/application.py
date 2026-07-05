@@ -19,6 +19,19 @@ ctk.set_appearance_mode("light")
 ctk.set_default_color_theme("blue")
 
 
+LANGUAGE_OPTIONS = {
+    "Auto detect": None,
+    "Vietnamese": "vi",
+    "English": "en",
+    "Japanese": "ja",
+    "Korean": "ko",
+    "Chinese": "zh",
+    "Spanish": "es",
+    "French": "fr",
+    "German": "de",
+}
+
+
 class MainWindow(ctk.CTk):
     """Main application window for subtitle generation."""
     
@@ -37,6 +50,7 @@ class MainWindow(ctk.CTk):
         self.output_folder = tk.StringVar()
         self.output_filename = tk.StringVar()
         self.max_words_per_line = tk.StringVar(value="0")
+        self.language = tk.StringVar(value="Auto detect")
         
         # Setup UI
         self.setup_ui()
@@ -82,6 +96,14 @@ class MainWindow(ctk.CTk):
             top_frame,
             label="Max words/sub:",
             variable=self.max_words_per_line
+        )
+
+        # Language section
+        self.create_dropdown_input(
+            top_frame,
+            label="Language:",
+            variable=self.language,
+            values=list(LANGUAGE_OPTIONS.keys())
         )
         
         # Spacer
@@ -249,6 +271,36 @@ class MainWindow(ctk.CTk):
             text_color="#000000"
         )
         entry.pack(side="left", padx=(0, 15), fill="x", expand=True)
+
+    def create_dropdown_input(self, parent, label: str, variable: tk.StringVar, values: list):
+        """Create a dropdown input field with label."""
+        frame = ctk.CTkFrame(parent, fg_color="transparent")
+        frame.pack(fill="x", pady=12)
+
+        label_widget = ctk.CTkLabel(
+            frame,
+            text=label,
+            font=("Arial", 12),
+            width=130,
+            anchor="w",
+            text_color="#000000"
+        )
+        label_widget.pack(side="left", padx=(0, 15))
+
+        dropdown = ctk.CTkOptionMenu(
+            frame,
+            variable=variable,
+            values=values,
+            width=350,
+            fg_color="#FFFFFF",
+            button_color="#CCCCCC",
+            button_hover_color="#BBBBBB",
+            text_color="#000000",
+            dropdown_fg_color="#FFFFFF",
+            dropdown_text_color="#000000",
+            dropdown_hover_color="#EEEEEE"
+        )
+        dropdown.pack(side="left", padx=(0, 15), fill="x", expand=True)
     
     def browse_video(self):
         """Open file dialog to select video file."""
@@ -300,6 +352,8 @@ class MainWindow(ctk.CTk):
             max_words = int(self.max_words_per_line.get()) or 0
         except ValueError:
             max_words = 0
+
+        language = LANGUAGE_OPTIONS.get(self.language.get())
         
         # Show processing dialog and start transcription
         processing_dialog = ProcessingDialog(
@@ -307,7 +361,8 @@ class MainWindow(ctk.CTk):
             self.video_path.get(),
             output_path,
             self.on_transcription_complete,
-            max_words_per_line=max_words
+            max_words_per_line=max_words,
+            language=language
         )
     
     def on_transcription_complete(self, success: bool, error_message: Optional[str]):
